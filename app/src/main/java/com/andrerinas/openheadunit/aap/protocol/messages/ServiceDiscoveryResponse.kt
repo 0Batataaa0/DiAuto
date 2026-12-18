@@ -32,6 +32,7 @@ class ServiceDiscoveryResponse(private val context: Context)
                 service.id = Channel.ID_SEN
                 service.sensorSourceService = Control.Service.SensorSourceService.newBuilder().also { sources ->
                     sources.addSensors(makeSensorType(Sensors.SensorType.DRIVING_STATUS))
+                    sources.addSensors(makeSensorType(Sensors.SensorType.PARKING_BRAKE))
                     if (settings.useGpsForNavigation) {
                         sources.addSensors(makeSensorType(Sensors.SensorType.LOCATION))
                     }

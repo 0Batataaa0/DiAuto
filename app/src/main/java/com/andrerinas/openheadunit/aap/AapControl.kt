@@ -7,6 +7,7 @@ import com.andrerinas.openheadunit.aap.protocol.AudioConfigs
 import com.andrerinas.openheadunit.aap.protocol.Channel
 import com.andrerinas.openheadunit.aap.protocol.messages.DrivingStatusEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.LocationUpdateEvent
+import com.andrerinas.openheadunit.aap.protocol.messages.ParkingBrakeEvent
 import com.andrerinas.openheadunit.aap.protocol.messages.ServiceDiscoveryResponse
 import com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent
 import com.andrerinas.openheadunit.aap.protocol.proto.Common
@@ -245,6 +246,14 @@ internal class AapControlSensor(
         aapTransport.send(msg)
         aapTransport.startSensor(request.type.number)
 
+        if (request.type == Sensors.SensorType.DRIVING_STATUS) {
+            aapTransport.send(DrivingStatusEvent(Sensors.SensorBatch.DrivingStatusData.Status.UNRESTRICTED))
+        }
+
+        if (request.type == Sensors.SensorType.PARKING_BRAKE) {
+            aapTransport.send(ParkingBrakeEvent(true))
+        }
+
         if (request.type == Sensors.SensorType.NIGHT) {
             AppLog.i("Night sensor requested. Triggering immediate update.")
             val intent = Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE)
@@ -478,10 +487,6 @@ internal class AapControlGateway(
                 .setStatus(Common.MessageStatus.STATUS_SUCCESS)
                 .build())
         aapTransport.send(msg)
-
-        if (channel == Channel.ID_SEN) {
-            aapTransport.send(DrivingStatusEvent(Sensors.SensorBatch.DrivingStatusData.Status.UNRESTRICTED))
-        }
         return 0
     }
 }
